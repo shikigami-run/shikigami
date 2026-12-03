@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+*.tgz
+ui/.next/
+ui/out/
+ui/tsconfig.tsbuildinfo
+contracts/artifacts/
+contracts/cache/
+data/
+site/data/
+site/node_modules/
+data/
+publish-npm.cmd
+konten-x/

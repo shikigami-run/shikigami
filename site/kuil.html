@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuil · Reiryoku · SHIKIGAMI</title>
+<meta name="description" content="Stake $SHIKI in the Kuil, claim Reiryoku (REI, backed 1:1 by USDG) and spend it on sandbox seconds or AI.">
+<meta property="og:title" content="Kuil · SHIKIGAMI"><meta property="og:description" content="Stake $SHIKI, claim Reiryoku, spend it on compute or AI."><meta property="og:image" content="https://shikigami.run/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#07090c;--line:rgba(220,228,238,.14);--line2:rgba(220,228,238,.24);--ink:#e9edf2;--mut:#aab3bd;--dim:#7d8794;--ok:#cfe7d6;--bad:#e3a3a3;--serif:'Cormorant Garamond',serif;--sans:'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+  *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+  body{background:radial-gradient(ellipse at 50% -10%,#141b24,var(--bg) 60%);color:var(--ink);font:400 15px/1.55 var(--sans);min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;padding:22px 16px}
+  header a.br{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:400 24px var(--serif)}header a.br img{width:30px;height:30px}
+  header nav a{font:500 13px var(--sans);color:var(--mut);margin-left:18px;text-decoration:none}header nav a:hover{color:var(--ink)}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 70px;display:flex;flex-direction:column;gap:16px}
+  .hero{text-align:center;padding:18px 0 8px}.hero img{width:110px;height:110px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.9))}
+  h1{font:300 clamp(44px,8vw,72px)/1 var(--serif);margin-top:10px}h1 em{font-style:italic;color:#c9d1da}
+  .sub{color:var(--mut);max-width:40em;margin:12px auto 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .box{background:linear-gradient(180deg,#0f141b,#090c11);border:1px solid var(--line2);border-radius:22px;padding:22px 24px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+  .box h2{font:300 28px/1.1 var(--serif);display:flex;align-items:center;gap:12px}.box h2 .n{font:500 12px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .box p{color:var(--mut);font-size:14px;margin:8px 0 14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}.stats div{background:#0b0f14;padding:14px}.stats b{display:block;font:500 20px var(--mono)}.stats span{font-size:12px;color:var(--dim)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .in{flex:1;min-width:150px}
+  .in{appearance:none;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;font:400 15px var(--mono);color:var(--ink);background:rgba(255,255,255,.02);outline:none}.in:focus{border-color:rgba(233,237,242,.6)}
+  textarea.in{width:100%;min-height:76px;resize:vertical;font:400 14px/1.5 var(--sans)}
+  .btn{appearance:none;border:0;border-radius:999px;padding:12px 22px;font:600 14px var(--sans);color:#0b0e12;background:linear-gradient(180deg,#f3f5f8,#b9c1cb);cursor:pointer}
+  .btn:disabled{opacity:.4;cursor:not-allowed}.btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line2)}.btn.sm{padding:8px 14px;font-size:13px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:6px 0 14px}.kv span{color:var(--dim)}.kv b{font:500 14px var(--mono);text-align:right}
+  .msg{font:500 14px var(--sans);margin-top:10px;min-height:20px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.okk{color:var(--ok)}
+  .note{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mut);background:rgba(255,255,255,.015)}
+  .chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;margin:10px 0}
+  .m{padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:14px;max-width:88%}.m.u{align-self:flex-end;background:rgba(233,237,242,.1)}.m.a{align-self:flex-start;border:1px solid var(--line)}
+  a{color:var(--ink)}
+  footer{max-width:960px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><a class="br" href="/"><img src="/logo.png" alt="">SHIKIGAMI</a><nav><a href="/">Home</a><a href="/#docs">Docs</a><a href="/proof">Proof</a><a href="#" id="conn">Connect</a></nav></header>
+<div class="wrap">
+  <div class="hero"><img src="/logo.png" alt=""><h1>The <em>Kuil</em></h1>
+    <p class="sub">Stake $<span class="sym">SHIKI</span> in the shrine. USDG from the engine flows in every hour and is split across stakers as <b>Reiryoku (REI)</b>, minted only against USDG already inside, 1 REI = 1 USDG. Spend REI on sandbox seconds or on AI. There is no withdraw path for the USDG: it leaves only as compute or AI.</p></div>
+
+  <div class="box" id="closed" hidden><p class="note" id="closedMsg" style="margin:0">The Kuil opens at launch.</p></div>
+  <div class="stats" id="stats" hidden></div>
+
+  <div class="grid" id="main" hidden>
+    <div class="box">
+      <h2><span class="n">1</span>Stake</h2>
+      <div class="kv" id="pos"><span>Wallet</span><b>not connected</b></div>
+      <div class="row"><input class="in" id="amt" inputmode="decimal" placeholder="Amount of $SHIKI"><button class="btn plain sm" id="max">Max</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="stake">Stake</button><button class="btn plain" id="unstake">Request unstake</button><button class="btn plain" id="withdraw">Withdraw</button></div>
+      <p style="margin-top:12px">Unstaking stops earning at once and unlocks after 24 hours, so nobody can stake just before a funding and leave right after it.</p>
+      <div class="msg" id="stakeMsg"></div>
+    </div>
+    <div class="box">
+      <h2><span class="n">2</span>Reiryoku</h2>
+      <div class="kv" id="rei"><span>Claimable</span><b>0</b><span>REI in wallet</span><b>0</b></div>
+      <button class="btn" id="claim">Claim REI</button>
+      <div class="msg" id="claimMsg"></div>
+      <p style="margin-top:16px"><b>Spend on compute.</b> The USDG goes into the vault as sandbox seconds for your SHIKIGAMI account (find it with <code>npx shikigami-cli account --cloud</code>).</p>
+      <div class="row"><input class="in" id="acc" placeholder="Account id 0x…" spellcheck="false"><input class="in" id="cAmt" inputmode="decimal" placeholder="REI" style="max-width:110px"><button class="btn plain" id="rc">Redeem</button></div>
+      <p style="margin-top:16px"><b>Spend on AI.</b> The USDG goes to the AI wallet that pays the model bill, and the same dollars become AI credit for this wallet below.</p>
+      <div class="row"><input class="in" id="aAmt" inputmode="decimal" placeholder="REI"><button class="btn plain" id="ra">Redeem for AI</button></div>
+      <div class="msg" id="redeemMsg"></div>
+    </div>
+  </div>
+
+  <div class="box" id="aiBox">
+    <h2><span class="n">3</span>Oracle</h2>
+    <p id="aiInfo">Chat with Claude, paid from your AI credit at the token price Anthropic reports for each message.</p>
+    <div class="chat" id="chat"></div>
+    <textarea class="in" id="q" placeholder="Ask anything…" maxlength="4000"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="msg" id="aiMsg" style="margin:0"></span><button class="btn" id="send">Send</button></div>
+  </div>
+</div>
+<footer><span>SHIKIGAMI · sealed compute for AI agents</span><span>$<span class="sym">SHIKI</span> and REI are utility tokens, not investments.</span></footer>
+<script type="module">
+import { getWallet, pickAccount, forgetWallet } from "/wallet.js?v=1";
+const $ = (s) => document.querySelector(s);
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n = (x, d = 2) => Number(x || 0).toLocaleString("en-US", { maximumFractionDigits: d });
+const say = (id, t, k = "") => { const m = $(id); m.textContent = t; m.className = "msg " + k; };
+async function api(p, b) { const r = await fetch(p, { method: b ? "POST" : "GET", headers: { "content-type": "application/json" }, credentials: "same-origin", body: b ? JSON.stringify(b) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { status: r.status }); return j; }
+let account = null, eth = null, V = null, AI = null, history = [];
+
+async function connect() {
+  eth = (await getWallet({ force: true, ask: true })).provider; account = (await pickAccount(eth)).toLowerCase();
+  // one free signature: proves the wallet for the AI credit (no transaction)
+  const { nonce, message } = await api("/api/auth/nonce", { wallet: account, purpose: "kuil" });
+  const hex = "0x" + [...new TextEncoder().encode(message)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const signature = await eth.request({ method: "personal_sign", params: [hex, account] });
+  await api("/api/auth/verify", { wallet: account, nonce, signature });
+  $("#conn").textContent = account.slice(0, 6) + "…" + account.slice(-4);
+  await load();
+}
+$("#conn").onclick = async (e) => { e.preventDefault(); try { await connect(); } catch (err) { say("#stakeMsg", err.code === 4001 ? "Cancelled in the wallet." : err.message, "err"); } };
+
+async function onChain() {
+  const hex = "0x" + (4663).toString(16);
+  if (parseInt(await eth.request({ method: "eth_chainId" }), 16) === 4663) return;
+  try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+  catch { await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "Robinhood Chain", rpcUrls: ["https://rpc.mainnet.chain.robinhood.com"], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, blockExplorerUrls: ["https://robinhoodchain.blockscout.com"] }] }); }
+}
+async function send(action, extra, msgId) {
+  if (!account) await connect();
+  const tx = await api("/api/kuil/tx", { action, wallet: account, ...extra });
+  await onChain(); say(msgId, "Confirm in your wallet…");
+  const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: tx.to, data: tx.data, value: tx.value }] });
+  say(msgId, "Sent. Waiting for the chain…");
+  for (let i = 0; i < 120; i++) { const r = await eth.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(() => null); if (r) { if (r.status !== "0x1") throw new Error("The transaction failed on chain."); return hash; } await new Promise((s) => setTimeout(s, 2000)); }
+  throw new Error("Still waiting for the chain: " + hash);
+}
+const act = (btn, msgId, fn) => { $(btn).onclick = async () => { try { $(btn).disabled = true; await fn(); await load(); } catch (e) { say(msgId, e.code === 4001 ? "Cancelled in the wallet. Nothing was sent." : e.message, "err"); } finally { $(btn).disabled = false; } }; };
+
+act("#stake", "#stakeMsg", async () => {
+  const amount = $("#amt").value.trim();
+  if (Number(V?.me?.allowance || 0) < Number(amount)) { await send("approve", { amount }, "#stakeMsg"); say("#stakeMsg", "Approved. Now staking…"); }
+  await send("stake", { amount }, "#stakeMsg"); say("#stakeMsg", `Staked ${amount} $${V.symbol}.`, "okk"); $("#amt").value = "";
+});
+act("#unstake", "#stakeMsg", async () => { const amount = $("#amt").value.trim(); await send("unstake", { amount }, "#stakeMsg"); say("#stakeMsg", `${amount} $${V.symbol} is cooling down for 24 hours.`, "okk"); });
+act("#withdraw", "#stakeMsg", async () => { await send("withdraw", {}, "#stakeMsg"); say("#stakeMsg", "Withdrawn to your wallet.", "okk"); });
+act("#claim", "#claimMsg", async () => { await send("claim", {}, "#claimMsg"); say("#claimMsg", "REI claimed to your wallet.", "okk"); });
+act("#rc", "#redeemMsg", async () => { const amount = $("#cAmt").value.trim(); await send("redeem-compute", { amount, account: $("#acc").value.trim() }, "#redeemMsg"); say("#redeemMsg", `${amount} REI became sandbox balance for that account.`, "okk"); });
+act("#ra", "#redeemMsg", async () => { const amount = $("#aAmt").value.trim(); await send("redeem-ai", { amount }, "#redeemMsg"); say("#redeemMsg", `${amount} REI redeemed. AI credit appears within a minute.`, "okk"); setTimeout(loadAI, 35000); });
+$("#max").onclick = () => { if (V?.me) $("#amt").value = V.me.balance; };
+
+async function load() {
+  V = await api("/api/kuil" + (account ? "?wallet=" + account : "")).catch(() => ({ live: false }));
+  document.querySelectorAll(".sym").forEach((e) => (e.textContent = V.symbol || "SHIKI"));
+  const open = V.live && V.open;
+  $("#closed").hidden = open; $("#main").hidden = !open; $("#stats").hidden = !V.live;
+  if (!V.live) $("#closedMsg").textContent = V.error || "The Kuil opens at launch: it is deployed once $SHIKI is live.";
+  else if (!V.open) $("#closedMsg").textContent = "The Kuil is deployed. Staking opens as soon as the $SHIKI token is set.";
+  if (V.live) { const t = V.totals; $("#stats").innerHTML = `<div><b>${n(t.staked, 0)}</b><span>$${esc(V.symbol)} staked</span></div><div><b>$${n(t.funded)}</b><span>USDG funded (${t.fundings})</span></div><div><b>${n(t.rei)}</b><span>REI in circulation</span></div><div><b>$${n(Number(t.toCompute) + Number(t.toAI))}</b><span>spent on compute + AI</span></div>`; }
+  const m = V.me;
+  if (m) {
+    const unlock = m.unlockAt ? new Date(m.unlockAt * 1000) : null;
+    $("#pos").innerHTML = `<span>In wallet</span><b>${n(m.balance, 0)}</b><span>Staked</span><b>${n(m.staked, 0)}</b><span>Cooling</span><b>${n(m.cooling, 0)}${unlock && Number(m.cooling) > 0 ? " · " + (unlock > new Date() ? "unlocks " + unlock.toLocaleString() : "ready") : ""}</b>`;
+    $("#rei").innerHTML = `<span>Claimable</span><b>${n(m.pending, 6)}</b><span>REI in wallet</span><b>${n(m.rei, 6)}</b>`;
+  }
+  await loadAI();
+}
+async function loadAI() {
+  AI = await api("/api/ai/me").catch(() => null); if (!AI) return;
+  if (!AI.enabled) { $("#aiInfo").textContent = "The AI gateway switches on once the operator adds the model key. REI redeemed for AI before then is credited and waits for it."; }
+  else $("#aiInfo").textContent = `Model ${AI.model} · $${AI.priceIn}/$${AI.priceOut} per million tokens in/out, charged from your AI credit.`;
+  say("#aiMsg", AI.wallet ? `AI credit: $${n(AI.credit, 4)}` : "Connect your wallet to use your AI credit.");
+}
+$("#send").onclick = async () => {
+  const q = $("#q").value.trim(); if (!q) return;
+  try {
+    if (!account) await connect();
+    $("#send").disabled = true; history.push({ role: "user", content: q }); $("#q").value = ""; draw(); say("#aiMsg", "Thinking…");
+    const r = await api("/api/ai/chat", { messages: history });
+    history.push({ role: "assistant", content: r.reply }); draw(); say("#aiMsg", `Cost $${n(r.cost, 6)} · credit left $${n(r.credit, 4)}`, "okk");
+  } catch (e) { history.pop(); draw(); $("#q").value = q; say("#aiMsg", e.message, "err"); } finally { $("#send").disabled = false; }
+};
+function draw() { $("#chat").innerHTML = history.map((m) => `<div class="m ${m.role === "user" ? "u" : "a"}">${esc(m.content)}</div>`).join(""); $("#chat").scrollTop = 1e9; }
+load();
+</script>
+</body></html>

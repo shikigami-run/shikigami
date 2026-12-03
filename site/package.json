@@ -1,0 +1,14 @@
+{
+  "name": "shiki-site",
+  "private": true,
+  "type": "module",
+  "description": "Shikigami website server: the site, the private owner panel and the $SHIKI buy back & burn engine.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
+    "ethers": "6.17.0"
+  },
+  "license": "MIT"
+}

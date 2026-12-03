@@ -1,0 +1,48 @@
+{
+  "name": "shikigami-cli",
+  "version": "0.1.0",
+  "description": "Per-second compute for agents: run any command locally or in a SHIKIGAMI sandbox, pay for the seconds it ran, get a signed receipt.",
+  "homepage": "https://shikigami.run",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shikigami-run/shikigami.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shikigami-run/shikigami/issues"
+  },
+  "type": "module",
+  "bin": {
+    "shikigami": "bin/shikigami.js",
+    "shikigami-cli": "bin/shikigami.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "keywords": [
+    "agents",
+    "compute",
+    "sandbox",
+    "metering",
+    "receipts",
+    "ed25519",
+    "usdg",
+    "robinhood-chain",
+    "cli",
+    "mcp",
+    "mcp-server"
+  ],
+  "author": "Shikigami",
+  "license": "MIT"
+}

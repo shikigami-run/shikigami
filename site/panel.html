@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner panel · Shikigami</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#07090c;--card:#0d1117;--line:rgba(220,228,238,.14);--line2:rgba(220,228,238,.24);--ink:#e9edf2;--mut:#aab3bd;--dim:#7d8794;--ok:#cfe7d6;--bad:#e3a3a3;--serif:'Cormorant Garamond',serif;--sans:'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+  *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+  body{background:radial-gradient(ellipse at 50% -10%,#141b24,var(--bg) 60%);color:var(--ink);font:400 15px/1.5 var(--sans);min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:22px 16px}
+  header a{color:var(--ink);text-decoration:none;font:400 24px var(--serif)}header nav a{font:500 13px var(--sans);color:var(--mut);margin-left:18px}
+  .wrap{max-width:820px;margin:0 auto;padding:30px 16px 60px;display:flex;flex-direction:column;gap:16px}
+  h1{font:300 clamp(40px,7vw,64px)/1 var(--serif);text-align:center}h1 em{font-style:italic;color:#c9d1da}
+  .sub{color:var(--mut);text-align:center;margin:-2px 0 10px}
+  .box{background:linear-gradient(180deg,#0f141b,#090c11);border:1px solid var(--line2);border-radius:22px;padding:22px 24px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+  .box h2{font:300 28px/1.1 var(--serif);display:flex;align-items:center;gap:12px}.box h2 .n{font:500 12px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .box p{color:var(--mut);font-size:14px;margin:8px 0 14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .in{flex:1;min-width:180px}
+  .in{appearance:none;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;font:400 15px var(--mono);color:var(--ink);background:rgba(255,255,255,.02);outline:none}.in:focus{border-color:rgba(233,237,242,.6)}
+  .usd{position:relative;flex:1;min-width:140px}.usd span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:400 16px var(--mono);color:var(--dim)}.usd .in{width:100%;padding-left:30px}
+  .btn{appearance:none;border:0;border-radius:999px;padding:12px 22px;font:600 14px var(--sans);color:#0b0e12;background:linear-gradient(180deg,#f3f5f8,#b9c1cb);cursor:pointer;box-shadow:0 10px 30px -12px rgba(220,228,238,.5)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}.btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}.btn.sm{padding:8px 14px;font-size:13px}
+  .btn.red{background:linear-gradient(180deg,#f0b4b4,#c46d6d);color:#1a0a0a}
+  .q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);background:rgba(255,255,255,.015)}.q b{color:var(--ink)}
+  .msg{font:500 14px var(--sans);margin-top:10px;min-height:20px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.okk{color:var(--ok)}
+  .ca{font:400 13px var(--mono);word-break:break-all;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}.stats div{background:#0b0f14;padding:14px}.stats b{display:block;font:300 26px var(--serif)}.stats span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-top:1px solid var(--line)}th{color:var(--dim);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;border:0}
+  td a{color:var(--ink)}
+  .gate{text-align:center}
+  .warn{border:1px solid rgba(227,163,163,.4);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--bad);margin-top:10px}
+  @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><a href="/">Shikigami</a><nav><a href="/">Home</a><a href="/#/scan">Scan</a></nav></header>
+<div class="wrap">
+  <h1>Owner <em>panel</em></h1>
+  <p class="sub">Connect any wallet and switch any time. Your wallet signs every transaction; the server never holds a key.</p>
+
+  <div class="box gate" id="gate"><p id="gateMsg">Connect the owner wallet to continue.</p><button class="btn" id="connect">Connect wallet</button></div>
+
+  <div id="panel" hidden>
+    <div class="box" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div style="font:500 14px var(--sans);color:var(--mut)">Signed in as <span id="who" class="ca" style="display:inline;padding:2px 8px"></span></div><div class="row"><button class="btn plain sm" id="switch">Switch wallet</button><button class="btn plain sm" id="out">Sign out</button></div></div></div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2><span class="n">1</span>Post the CA</h2>
+      <p>Paste $SHIKI's contract address (a Pons launch). It shows on the site, and every buy &amp; burn below uses it.</p>
+      <div id="caNow" class="ca" hidden></div>
+      <div class="row" style="margin-top:10px"><input class="in" id="caIn" placeholder="0x…" spellcheck="false" autocomplete="off"><button class="btn" id="caSave">Post CA</button></div>
+      <div class="msg" id="caMsg"></div>
+    </div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2><span class="n">2</span>Buy back &amp; burn</h2>
+      <p>Enter dollars. Your wallet pays the ETH, and every token bought goes straight to <b>0x…dEaD</b> in the same transaction. Each buy is simulated on the chain first, with 5% slippage protection.</p>
+      <div class="row"><div class="usd"><span>$</span><input class="in" id="usd" inputmode="decimal" placeholder="10"></div><button class="btn plain" id="quote">Get quote</button><button class="btn" id="buy" disabled>Buy &amp; burn</button></div>
+      <div class="q" id="qBox" hidden></div>
+      <div class="msg" id="buyMsg"></div>
+    </div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2><span class="n">3</span>Dev burn: all supply</h2>
+      <p>Sends <b>every token this wallet holds</b> to 0x…dEaD with one transfer. This cannot be undone.</p>
+      <div class="q" id="devBox">Post the CA first.</div>
+      <div class="row" style="margin-top:12px"><button class="btn red" id="devBurn" disabled>Burn all my tokens</button></div>
+      <div class="msg" id="devMsg"></div>
+    </div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2><span class="n">4</span>USDG vault</h2>
+      <p>Deploys the Shikigami vault on Robinhood Chain: users' USDG stays theirs (no owner withdraw, users refund themselves), the node can only settle compute that ran, capped per account per day. Settled fees split to the treasury and the buyback wallet; changing those wallets (or the node) later takes a 2-day delay. One transaction from your wallet, gas only. Once live, a vault can only be replaced while it holds no user balances.</p>
+      <div class="q" id="vaultBox">Checking…</div>
+      <div class="q" id="gasBox" style="margin-top:8px" hidden></div>
+      <div class="row" id="gasRow" style="margin-top:8px" hidden><input class="in" id="gasAmt" inputmode="decimal" value="0.002" style="max-width:140px" aria-label="ETH to send"><button class="btn plain" id="gasGo">Top up settler (ETH)</button><span class="mut" style="font-size:13px">one settlement costs about 0.00002 ETH</span></div>
+      <p class="msg" id="gasMsg"></p>
+      <div class="row" style="margin-top:12px"><input class="in" id="vaultTreasury" placeholder="Treasury wallet (server costs share; defaults to this wallet)" spellcheck="false" autocomplete="off"></div>
+      <div class="row" style="margin-top:8px"><input class="in" id="vaultBuyback" placeholder="Buyback wallet (buyback & burn share; defaults to this wallet)" spellcheck="false" autocomplete="off"><button class="btn" id="vaultGo">Deploy vault</button></div>
+      <div class="msg" id="vaultMsg"></div>
+    </div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2><span class="n">5</span>Kuil (Reiryoku)</h2>
+      <p>Deploys the Kuil: holders stake $SHIKI, USDG from the funder is split across them every hour as Reiryoku (REI, 1 REI = 1 USDG), and REI is spent on sandbox seconds or AI. Nobody, you included, can take the USDG out another way. This wallet becomes the Kuil admin. Needs the vault (step 4) first. Public page: <a href="/kuil" target="_blank" style="color:inherit">/kuil</a>.</p>
+      <div class="q" id="kuilBox">Checking…</div>
+      <div class="row" id="kuilDeployRow" style="margin-top:12px"><input class="in" id="kuilAi" placeholder="AI wallet (pays the model bill; defaults to this wallet)" spellcheck="false" autocomplete="off"><button class="btn" id="kuilGo">Deploy Kuil</button></div>
+      <div class="row" id="kuilTokenRow" style="margin-top:12px" hidden><button class="btn" id="kuilToken">Open staking: set $SHIKI as the stake token</button></div>
+      <div class="q" id="funderBox" style="margin-top:12px" hidden></div>
+      <div class="row" id="funderRow" style="margin-top:8px" hidden><div class="usd"><span>$</span><input class="in" id="fundAmt" inputmode="decimal" placeholder="USDG to the funder"></div><button class="btn plain" id="fundGo">Send USDG</button><input class="in" id="fEth" inputmode="decimal" value="0.002" style="max-width:110px" aria-label="ETH for the funder"><button class="btn plain" id="fEthGo">Send ETH gas</button></div>
+      <div class="msg" id="kuilMsg"></div>
+    </div>
+
+    <div class="box">
+      <h2>Burns</h2>
+      <div class="stats" id="stats"></div>
+      <table style="margin-top:10px"><thead><tr><th>When</th><th>Kind</th><th>Tokens</th><th>Paid</th><th>Tx</th></tr></thead><tbody id="log"><tr><td colspan="5">No burns yet.</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { getWallet, forgetWallet, walletName, pickAccount } from "/wallet.js?v=1";
+const $ = (s) => document.querySelector(s);
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n = (x, d = 0) => Number(x || 0).toLocaleString("en-US", { maximumFractionDigits: d });
+const PANEL_KEY = (location.pathname.match(/owner-([0-9a-f]+)/) || [])[1] || "";
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-panel-key": PANEL_KEY }, credentials: "same-origin", body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { status: r.status }); return j;
+}
+const say = (id, text, kind = "") => { const m = $(id); m.textContent = text; m.className = "msg " + kind; };
+let ME = null, VIEW = null, Q = null, account = null;
+
+// ---------- wallet ----------
+async function wallet(force = false) {
+  const eth = (await getWallet({ force })).provider;
+  [account] = await eth.request({ method: "eth_requestAccounts" }); return eth;
+}
+async function onChain(eth) {
+  const want = ME?.chainId || 4663, hex = "0x" + want.toString(16);
+  if (parseInt(await eth.request({ method: "eth_chainId" }), 16) === want) return;
+  try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+  catch { await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "Robinhood Chain", rpcUrls: ["https://rpc.mainnet.chain.robinhood.com"], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, blockExplorerUrls: ["https://robinhoodchain.blockscout.com"] }] }); }
+}
+/** Sends a transaction prepared by the server from the connected wallet and waits for it. */
+async function sendTx(tx, msgId) {
+  const eth = await wallet(); await onChain(eth);
+  if (account.toLowerCase() !== ME.wallet) throw new Error("Switch your wallet back to " + ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + ", the wallet you signed in with.");
+  say(msgId, "Confirm in your wallet…");
+  const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, to: tx.to, value: tx.value, data: tx.data, ...(tx.gas ? { gas: tx.gas } : {}) }] });
+  say(msgId, "Sent. Waiting for the chain…");
+  for (let i = 0; i < 120; i++) {
+    const r = await eth.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(() => null);
+    if (r) { if (r.status !== "0x1") throw new Error("The transaction failed on chain."); return hash; }
+    await new Promise((s) => setTimeout(s, 2000));
+  }
+  throw new Error("Still waiting for the chain. Check the transaction in your wallet: " + hash);
+}
+
+// ---------- the USDG vault ----------
+let VAULT_ARMED = 0, VAULT_BUSY = false;
+$("#vaultGo").onclick = async () => {
+  if (VAULT_BUSY) return;
+  // a live vault exists: replacing it needs a second click within 8 s (stops accidental double deploys)
+  if (ME && ME.vault && ME.vault.vault && Date.now() - VAULT_ARMED > 8000) {
+    VAULT_ARMED = Date.now();
+    say("#vaultMsg", "A vault is already live. Click again within 8 seconds to deploy a NEW one and switch the site to it.", "err");
+    return;
+  }
+  VAULT_ARMED = 0; VAULT_BUSY = true;
+  try {
+    $("#vaultGo").disabled = true;
+    const treasury = ($("#vaultTreasury").value.trim() || ME.wallet).toLowerCase(), buyback = ($("#vaultBuyback").value.trim() || ME.wallet).toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(treasury) || !/^0x[0-9a-f]{40}$/.test(buyback)) throw new Error("Treasury and buyback must be full 0x addresses.");
+    if (ME.vault && ME.vault.vault && !confirm("A vault is already live. A new one is only accepted while the live vault holds no user balances (every balance settled or refunded). Deploy a new one anyway?")) return;
+    const { bytecode, token, node, treasuryBps, dailyCap, gas } = await api("/api/panel/vault-bytecode?treasury=" + treasury + "&buyback=" + buyback);
+    const num = (n) => BigInt(n).toString(16).padStart(64, "0");
+    const word = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+    const hash = await sendTx({ data: bytecode + word(token) + word(ME.wallet.toLowerCase()) + word(node) + word(treasury) + word(buyback) + num(treasuryBps) + num(dailyCap), gas }, "#vaultMsg");   // gas estimated by the server (+25%) when it could, else by the wallet
+    say("#vaultMsg", "Deployed. Checking it on chain and connecting the node…");
+    const v = await api("/api/panel/vault", { hash });
+    ME.vault = v; showVault();
+    say("#vaultMsg", "Done: vault " + v.vault.slice(0, 8) + "…" + v.vault.slice(-4) + " is live. Deposits open on the site within a minute.", "okk");
+  } catch (e) { say("#vaultMsg", e.code === 4001 ? "You declined in the wallet. Nothing was sent." : e.message, "err"); }
+  finally { $("#vaultGo").disabled = false; VAULT_BUSY = false; }
+};
+
+// ---------- the Kuil ----------
+let K = null;
+async function showKuil() {
+  K = await api("/api/panel/kuil").catch((e) => ({ error: e.message }));
+  const k = K.kuil;
+  if (K.error) { $("#kuilBox").textContent = K.error; return; }
+  if (k && k.kuil) {
+    $("#kuilBox").innerHTML = `Live: <b>${esc(k.kuil)}</b><br>admin ${esc(k.admin)} · AI wallet ${esc(k.aiWallet)} · vault ${esc(k.vault)}<br>stake token: ${K.stakeToken ? "<b>" + esc(K.stakeToken) + "</b> (staking open)" : "not set yet"}`;
+    $("#kuilDeployRow").hidden = true; $("#kuilTokenRow").hidden = !!K.stakeToken;
+  } else { $("#kuilBox").textContent = ME.vault && ME.vault.vault ? "Not deployed yet." : "Deploy the USDG vault (step 4) first."; $("#kuilDeployRow").hidden = false; $("#kuilTokenRow").hidden = true; }
+  const f = K.funder; $("#funderBox").hidden = !f || !k; $("#funderRow").hidden = !f || !k;
+  if (f) $("#funderBox").innerHTML = `Funder ${esc(f.address)} · ${f.usdg != null ? "<b>" + esc(Number(f.usdg).toFixed(2)) + " USDG</b> waiting (1/24 goes into the Kuil every hour)" : "balance unknown"} · gas ${f.eth != null ? esc(Number(f.eth).toFixed(5)) + " ETH" : "unknown"}${f.low ? ' · <b style="color:#ff8a80">LOW gas: send ETH or fundings stop</b>' : ""}`;
+}
+$("#kuilGo").onclick = async () => {
+  try {
+    $("#kuilGo").disabled = true;
+    const ai = $("#kuilAi").value.trim(); if (ai && !/^0x[0-9a-fA-F]{40}$/.test(ai)) throw new Error("The AI wallet must be a full 0x address.");
+    const d = await api("/api/panel/kuil-deploy" + (ai ? "?ai=" + ai : ""));
+    const hash = await sendTx({ data: d.data, gas: d.gas }, "#kuilMsg");
+    say("#kuilMsg", "Deployed. Checking it on chain…");
+    const k = await api("/api/panel/kuil", { hash });
+    say("#kuilMsg", "Kuil live at " + k.kuil.slice(0, 8) + "…" + k.kuil.slice(-4) + (ME.ca ? ". Next: open staking." : ". Post the CA, then open staking."), "okk"); await showKuil();
+  } catch (e) { say("#kuilMsg", e.code === 4001 ? "You declined in the wallet. Nothing was sent." : e.message, "err"); } finally { $("#kuilGo").disabled = false; }
+};
+$("#kuilToken").onclick = async () => {
+  try { $("#kuilToken").disabled = true; const r = await api("/api/panel/kuil-tx", { action: "stake-token" }); await sendTx(r.tx, "#kuilMsg"); say("#kuilMsg", "Staking is open on /kuil.", "okk"); await showKuil(); }
+  catch (e) { say("#kuilMsg", e.code === 4001 ? "You declined in the wallet." : e.message, "err"); } finally { $("#kuilToken").disabled = false; }
+};
+$("#fundGo").onclick = async () => {
+  try { $("#fundGo").disabled = true; const amount = $("#fundAmt").value.trim(); const r = await api("/api/panel/kuil-tx", { action: "fund-usdg", amount }); await sendTx(r.tx, "#kuilMsg"); say("#kuilMsg", "Sent " + amount + " USDG to the funder.", "okk"); $("#fundAmt").value = ""; await showKuil(); }
+  catch (e) { say("#kuilMsg", e.code === 4001 ? "You declined in the wallet." : e.message, "err"); } finally { $("#fundGo").disabled = false; }
+};
+$("#fEthGo").onclick = async () => {
+  try {
+    const f = K && K.funder; if (!f) throw new Error("No funder address yet.");
+    const eth = String($("#fEth").value || "").trim(); if (!/^\d*\.?\d+$/.test(eth) || Number(eth) <= 0 || Number(eth) > 0.05) throw new Error("Enter an amount between 0 and 0.05 ETH.");
+    const [w, fr = ""] = eth.split("."); const wei = BigInt(w || "0") * 10n ** 18n + BigInt((fr + "0".repeat(18)).slice(0, 18));
+    $("#fEthGo").disabled = true; await sendTx({ to: f.address, value: "0x" + wei.toString(16), data: "0x", gas: "0x186a0" }, "#kuilMsg"); say("#kuilMsg", "Sent " + eth + " ETH to the funder.", "okk"); await showKuil();
+  } catch (e) { say("#kuilMsg", e.message, "err"); } finally { $("#fEthGo").disabled = false; }
+};
+
+// ---------- sign-in (the same wallet sign-in as the game) ----------
+async function signIn() {
+  // always ask: which wallet, then which account inside it
+  const eth = (await getWallet({ force: true, ask: true })).provider; account = await pickAccount(eth);
+  const { nonce, message } = await api("/api/auth/nonce", { wallet: account });
+  const hex = "0x" + [...new TextEncoder().encode(message)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const signature = await eth.request({ method: "personal_sign", params: [hex, account] });
+  await api("/api/auth/verify", { wallet: account, nonce, signature });
+}
+async function boot() {
+  try { ME = await api("/api/panel/me"); } catch (e) { if (e.status === 401) { ME = null; return showGate(); } throw e; }
+  if (!ME.wallet) { ME = null; return showGate(); }
+  if (!ME.owner) return showGate(ME.ownersSet ? "This wallet (" + ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + ") is not an owner of the panel. Sign out and connect the owner wallet." : "No owner wallet is set on the server yet. The operator adds the owner wallet first, then it can sign in here.", true);
+  $("#gate").hidden = true; $("#panel").hidden = false; $("#who").textContent = ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + (walletName() ? " · " + walletName() : "");
+  await refresh();
+}
+function showGate(text, outBtn) {
+  $("#panel").hidden = true; $("#gate").hidden = false; $("#gateMsg").textContent = text || "Connect the owner wallet to continue.";
+  $("#connect").textContent = outBtn ? "Sign out" : "Connect wallet"; $("#connect").dataset.out = outBtn ? "1" : "";
+}
+$("#connect").onclick = async () => {
+  if ($("#connect").dataset.out) { await api("/api/auth/logout", {}).catch(() => {}); forgetWallet(); return showGate(); }
+  try { $("#connect").disabled = true; $("#gateMsg").textContent = "Check your wallet…"; await signIn(); await boot(); watchAccounts(); }
+  catch (e) { $("#gateMsg").textContent = e.code === 4001 ? "Cancelled in the wallet." : e.message; } finally { $("#connect").disabled = false; }
+};
+$("#out").onclick = async () => { await api("/api/auth/logout", {}).catch(() => {}); showGate(); };
+$("#switch").onclick = async () => { await api("/api/auth/logout", {}).catch(() => {}); forgetWallet(); showGate("Pick the wallet you want to use."); $("#connect").click(); };
+
+// ---------- what is set, and the burn log ----------
+function showVault() {
+  const v = ME && ME.vault;
+  if (v && v.vault) {
+    $("#vaultBox").innerHTML = `Live: <b>${esc(v.vault)}</b><br>admin ${esc(v.admin)} · node ${esc(v.node)}<br>treasury ${esc(v.treasury)} (${esc(v.treasuryBps / 100)}%) · buyback ${esc(v.buyback)} · cap ${esc(v.dailyCap)} USDG/account/day · block ${esc(v.block)} · <a href="https://robinhoodchain.blockscout.com/address/${esc(v.vault)}" target="_blank" rel="noopener">explorer</a>`;
+    $("#vaultGo").textContent = "Deploy another vault"; $("#vaultTreasury").hidden = true; $("#vaultBuyback").hidden = true;
+  } else $("#vaultBox").textContent = "Not deployed yet. Until it is, new accounts can still use the free trial seconds.";
+  const g = ME && ME.settler;
+  $("#gasBox").hidden = !g;
+  $("#gasRow").hidden = !g;
+  if (g) { $("#gasBox").innerHTML = `Settler ${esc(g.address)} · gas ${g.eth == null ? "unknown (chain did not answer)" : esc(Number(g.eth).toFixed(5)) + " ETH"}${g.low ? ' · <b style="color:#ff8a80">LOW: top it up or settlements stop</b>' : ""}`; }
+}
+$("#gasGo").onclick = async () => {
+  try {
+    const g = ME && ME.settler; if (!g) throw new Error("No settler address yet.");
+    const eth = String($("#gasAmt").value || "").trim(); if (!/^\d*\.?\d+$/.test(eth) || Number(eth) <= 0 || Number(eth) > 0.05) throw new Error("Enter an amount between 0 and 0.05 ETH.");
+    const [w, f = ""] = eth.split("."); const wei = BigInt(w || "0") * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18));
+    $("#gasGo").disabled = true;
+    await sendTx({ to: g.address, value: "0x" + wei.toString(16), data: "0x", gas: "0x186a0" }, "#gasMsg");
+    say("#gasMsg", "Sent " + eth + " ETH to the settler.", "okk"); await refresh();
+  } catch (e) { say("#gasMsg", e.message, "err"); } finally { $("#gasGo").disabled = false; }
+};
+async function refresh() {
+  showVault();
+  ME = await api("/api/panel/me").catch(() => ME); VIEW = await api("/api/token").catch(() => VIEW);
+  $("#caNow").hidden = !ME.ca; if (ME.ca) $("#caNow").innerHTML = `Current CA (${"Pons"}): ${esc(ME.ca)}`;
+  const v = VIEW || {}; const t = v.totals || {};
+  $("#stats").innerHTML = v.live ? `<div><b>${v.burnedPct != null ? v.burnedPct.toFixed(2) + "%" : "—"}</b><span>of supply burned</span></div><div><b>$${n(t.buybackUsd, 2)}</b><span>bought back (${t.buybacks || 0})</span></div><div><b>${n(t.devTokens)}</b><span>dev tokens burned</span></div>` : `<div><b>—</b><span>Post the CA to see burns</span></div>`;
+  $("#log").innerHTML = (v.burns || []).length ? v.burns.map((b) => `<tr><td>${esc(new Date(b.t).toLocaleString())}</td><td>${b.kind === "buyback" ? "Buy & burn" : b.kind === "dev" ? "Dev burn" : "Burn"}</td><td>${n(b.amount)}</td><td>${b.usd != null ? "$" + n(b.usd, 2) : b.eth ? n(b.eth, 5) + " ETH" : "—"}</td><td><a href="${esc((v.explorer || "").replace(/\/token\/.*/, ""))}/tx/${esc(b.tx)}" target="_blank" rel="noopener">${esc(b.tx.slice(0, 10))}…</a></td></tr>`).join("") : `<tr><td colspan="5">No burns yet.</td></tr>`;
+  await devInfo();
+  await showKuil();
+}
+async function devInfo() {
+  $("#devBurn").disabled = true;
+  if (!ME.ca) { $("#devBox").textContent = "Post the CA first."; return null; }
+  try { const d = await api("/api/panel/devburn", {}); $("#devBox").innerHTML = `This wallet holds <b>${n(d.amount)} $${esc(d.symbol)}</b>. All of it will go to 0x…dEaD.`; $("#devBurn").disabled = false; return d; }
+  catch (e) { $("#devBox").textContent = e.message; return null; }
+}
+
+// ---------- 1. the CA ----------
+$("#caSave").onclick = async () => {
+  try { $("#caSave").disabled = true; say("#caMsg", "Checking the address on the chain…"); const r = await api("/api/panel/ca", { ca: $("#caIn").value.trim() });
+    say("#caMsg", `Posted: $${r.symbol} · ${"Pons"}. It now shows on the site.`, "okk"); $("#caIn").value = ""; await refresh(); }
+  catch (e) { say("#caMsg", e.message, "err"); } finally { $("#caSave").disabled = false; }
+};
+
+// ---------- 2. buy & burn ----------
+$("#usd").oninput = () => { Q = null; $("#buy").disabled = true; $("#qBox").hidden = true; };
+$("#quote").onclick = async () => {
+  try { $("#quote").disabled = true; say("#buyMsg", "Simulating on the chain…"); Q = await api("/api/panel/quote", { usd: $("#usd").value });
+    $("#qBox").hidden = false; $("#qBox").innerHTML = `$${n(Q.usd, 2)} = <b>${Q.eth.toFixed(6)} ETH</b> (ETH at $${n(Q.ethUsd, 2)}) → about <b>${n(Q.tokens)} $${esc(Q.symbol)}</b> to 0x…dEaD<br><small>At least ${n(Q.minTokens)} or the transaction reverts · via ${esc(Q.path)}</small>`;
+    $("#buy").disabled = false; say("#buyMsg", "Quote ready. Press Buy & burn to sign it in your wallet."); }
+  catch (e) { Q = null; $("#buy").disabled = true; say("#buyMsg", e.message, "err"); } finally { $("#quote").disabled = false; }
+};
+$("#buy").onclick = async () => {
+  if (!Q) return; const q = Q;
+  try { $("#buy").disabled = true; const hash = await sendTx(q.tx, "#buyMsg"); say("#buyMsg", "Confirmed. Logging the burn…");
+    const rec = await api("/api/panel/record", { hash }); say("#buyMsg", `Done: ${n(rec.amount)} $${esc(q.symbol)} burned.`, "okk"); Q = null; $("#qBox").hidden = true; $("#usd").value = ""; await refresh(); }
+  catch (e) { say("#buyMsg", e.code === 4001 ? "Cancelled in the wallet." : e.message, "err"); $("#buy").disabled = !Q; }
+};
+
+// ---------- 3. dev burn ----------
+$("#devBurn").onclick = async () => {
+  try { $("#devBurn").disabled = true; const d = await api("/api/panel/devburn", {});
+    if (!window.confirm || !confirm(`Burn all ${n(d.amount)} $${d.symbol} in this wallet? This cannot be undone.`)) { $("#devBurn").disabled = false; return; }
+    const hash = await sendTx(d.tx, "#devMsg"); say("#devMsg", "Confirmed. Logging the burn…");
+    const rec = await api("/api/panel/record", { hash }); say("#devMsg", `Done: ${n(rec.amount)} $${esc(d.symbol)} burned.`, "okk"); await refresh(); }
+  catch (e) { say("#devMsg", e.code === 4001 ? "Cancelled in the wallet." : e.message, "err"); await devInfo(); }
+};
+// when the account is switched inside the wallet (OKX, MetaMask…), follow it: sign out and ask to connect again
+let watching = false;
+async function watchAccounts() {
+  if (watching) return; watching = true;
+  try { const p = (await getWallet()).provider; p.on?.("accountsChanged", async (accs) => {
+    const a = String(accs?.[0] || "").toLowerCase(); if (!a || (ME && a === ME.wallet)) return;
+    await api("/api/auth/logout", {}).catch(() => {}); showGate("Your wallet switched to " + a.slice(0, 6) + "…" + a.slice(-4) + ". Press Connect wallet to use it."); $("#connect").dataset.out = ""; $("#connect").textContent = "Connect wallet";
+  }); } catch {}
+}
+boot().then(watchAccounts).catch((e) => showGate(e.message));
+</script>
+</body></html>
