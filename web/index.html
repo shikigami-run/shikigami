@@ -886,7 +886,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <h2 class="rv">Three doors, one node behind them.</h2>
         <p class="lede rv" style="margin:16px 0 28px">Same sandbox, same receipts, same vault, whichever way you come in.</p>
         <div class="ways" role="tablist" id="ways"></div>
-        <p class="note" style="margin-top:18px">Example sessions, typed out for illustration. The Playground runs for real today; the CLI and the MCP server ship in the <code>shikigami-cli</code> package at launch.</p>
+        <p class="note" style="margin-top:18px">Example sessions, typed out for illustration. The CLI and the MCP server are in the <code>shikigami-cli</code> package on npm.</p>
       </div>
       <div class="term rv"><div class="frame-bar"><i></i><i></i><i></i><span id="termName">~/agent</span></div><pre id="term" aria-live="off"></pre></div>
     </div>
@@ -978,7 +978,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <h3>Verdict</h3>
         <div class="verdict" aria-live="polite"><div class="vstamp" id="vStamp">?</div><div><b id="vHead">Nothing checked yet</b><p id="vBody">Load the latest receipt from the node, or paste one.</p></div></div>
         <div class="code" style="margin-top:24px"><pre>npx <span data-pkg>shikigami-cli</span> verify &lt;id&gt;</pre></div>
-        <p class="note">Checked in your browser (WebCrypto) against the key in the receipt, and compared with this node’s key from <a href="/v1/node">/v1/node</a>. Offline check from the CLI, available at launch.</p>
+        <p class="note">Checked in your browser (WebCrypto) against the key in the receipt, and compared with this node’s key from <a href="/v1/node">/v1/node</a>. Offline check from the CLI.</p>
       </div>
     </div>
   </section>
@@ -1063,7 +1063,6 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <section id="d-quick"><h2>Quickstart</h2>
           <p>Try it in the browser with no wallet in the <a href="#play">Playground</a>. From a terminal, one command runs code in a sealed cloud box:</p>
           <div class="code"><pre>npx <span data-pkg>shikigami-cli</span> run --cloud -- echo hello</pre></div>
-          <p class="note">The <code>shikigami-cli</code> package goes on npm at launch.</p>
           <p>To pay past the trial, create an account and deposit USDG in the Console:</p>
           <div class="code"><pre>npx <span data-pkg>shikigami-cli</span> account --cloud</pre></div>
           <p>Accounts are ed25519 keys: the site keeps yours in this browser, the CLI keeps its own on your machine. There is no sign-up and no API key.</p></section>
@@ -1120,7 +1119,7 @@ const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, base64(sig),
 
 <script>
 {
-const NPM_LIVE=false,GH_LIVE=false;
+const NPM_LIVE=true,GH_LIVE=true;
 /* ===== CONFIG: from the server (window.SHIKI_CFG, injected by site/server.mjs page()) ===== */
 const CFG=Object.assign({node:location.origin,rate:'0.0004',chainId:4663,usdg:'0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',vault:null,settler:null,treasury:null,buyback:null,
   treasuryBps:3000,dailyCap:'5',ca:null,symbol:'SHIKI',tiers:[],npm:'shikigami-cli',github:'',x:'',explorer:'https://robinhoodchain.blockscout.com',rpc:'https://rpc.mainnet.chain.robinhood.com'},window.SHIKI_CFG||{});

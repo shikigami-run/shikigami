@@ -88,6 +88,33 @@ const page = () => {
   // social card for X/Telegram previews (the template has none)
   if (!html.includes("og:image")) html = html.replace("</head>", `<meta property="og:image" content="https://shikigami.run/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://shikigami.run/og.png">
 </head>`);
+  // "everything in one place": every link, command and contract address, above the footer
+  {
+    const ex = "https://robinhoodchain.blockscout.com", ki = kuil.info(), gh = process.env.GITHUB_URL || "", sym = String((c.ca && c.symbol) || "SHIKI").replace(/[^\w$-]/g, "");
+    const copy = (t) => `<button class="copy" type="button" onclick="navigator.clipboard.writeText(this.dataset.t);this.textContent='copied'" data-t="${t.replace(/"/g, "&quot;")}" aria-label="Copy"><svg class="i"><use href="#i-copy"/></svg></button>`;
+    const addr = (a, kind) => a ? `<a href="${ex}/${kind}/${a}" target="_blank" rel="noopener" style="color:inherit;overflow-wrap:anywhere">${a}</a>${copy(a)}` : '<span style="color:var(--dim)">at launch</span>';
+    const row = (k, v) => `<div style="display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)"><span style="color:var(--dim);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase">${k}</span><span style="font:14px var(--mono);display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0">${v}</span></div>`;
+    const link = (u, t) => `<a href="${u}" ${/^https?:/.test(u) ? 'target="_blank" rel="noopener"' : ""} style="color:inherit">${t || u.replace(/^https?:\/\//, "")}</a>`;
+    const rows = [
+      row("$" + sym + " CA", c.ca ? addr(c.ca, "token") + ` <a class="btn shu" style="min-height:34px;padding:0 14px" href="https://ponsfamily.com/launchpad/${c.ca}" target="_blank" rel="noopener">Buy</a>` : '<span style="color:var(--dim)">posted here at launch</span>'),
+      row("Vault", addr(vi?.vault, "address")),
+      row("Kuil · REI", addr(ki?.kuil, "address") + " " + link("/kuil", "open the Kuil →")),
+      row("GitHub", gh ? link(gh) : '<span style="color:var(--dim)">soon</span>'),
+      row("npm", link("https://www.npmjs.com/package/shikigami-cli", "shikigami-cli")),
+      row("Install", "<span>npx shikigami-cli run --cloud -- echo hello</span>" + copy("npx shikigami-cli run --cloud -- echo hello")),
+      row("MCP", "<span>claude mcp add shikigami -- npx -y shikigami-cli mcp</span>" + copy("claude mcp add shikigami -- npx -y shikigami-cli mcp")),
+      row("X", XH ? link("https://x.com/" + XH, "@" + XH) : '<span style="color:var(--dim)">soon</span>'),
+      row("Proof", link("/proof", "shikigami.run/proof") + " · " + link("/llms.txt", "llms.txt") + " · " + link("/v1/stats", "live stats")),
+    ].join("");
+    html = html.replace(/\r?\n<footer>/, () => `
+<section id="links" style="position:relative;z-index:2;background:var(--bg2);border-top:1px solid var(--line);padding:80px 20px 40px;color:var(--ink)"><div class="wrap" style="max-width:980px">
+  <div style="font:12px var(--mono);letter-spacing:.3em;color:var(--dim)">LINKS · 一覧</div>
+  <h2 style="font-family:var(--disp);font-weight:500;font-size:clamp(30px,4vw,46px);line-height:1.25;margin:10px 0 24px">Everything in one place</h2>
+  ${rows}<div style="border-top:1px solid var(--line)"></div>
+</div></section>
+<footer>`);
+    html = html.replace('<a href="#home" data-to="estimator">Pricing estimator</a>', '<a href="#home" data-to="estimator">Pricing estimator</a><a href="/kuil">Kuil · Reiryoku</a>');
+  }
   // the Kuil page in the menus
   html = html.replace('<a href="#docs">Docs</a>', '<a href="#docs">Docs</a><a class="ext" href="/kuil">Kuil</a>').replace('<a href="#docs">Docs <span>書</span></a>', '<a href="#docs">Docs <span>書</span></a><a href="/kuil">Kuil <span>社</span></a>');
   // X next to GitHub in the top bar
