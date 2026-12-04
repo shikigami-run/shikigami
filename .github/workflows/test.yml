@@ -16,7 +16,13 @@ jobs:
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: npm ci
         working-directory: site
-      - run: npm test
+      - run: npm test 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+        shell: bash
+      - if: failure()
+        shell: bash
+        run: |
+          msg=$(grep -E "not ok|AssertionError|Error:|expected|actual|failureType|error:" test.log | head -60 | awk '{gsub(/%/,"%25"); printf "%s%%0A", $0}')
+          echo "::error title=failing tests::$msg"
   contracts:
     runs-on: ubuntu-latest
     steps:
