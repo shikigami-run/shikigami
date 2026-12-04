@@ -106,6 +106,37 @@ $('#connect').addEventListener('click',async()=>{try{if(S.wallet){(await wal()).
     const x=q.shift();try{const r=await receipt(x.session);paint(r,(await verifyRc(r)).ok)}catch(e){}}
   setTimeout(tickRc,700);setInterval(tickRc,4200)}
 
+/*@paper*/
+/* life of a run: the receipt on the right is the node's latest real run (fields from /v1/receipts, signature checked here) */
+const PAPER={sec:1,paid:'0.000400'};
+(async()=>{try{const st=await loadStats();const x=st&&st.recent&&st.recent[0];if(!x)return;const r=await receipt(x.session);const v=await verifyRc(r);
+  const f=(sel,val)=>{const e=$(sel);if(e)e.textContent=val};const sh=h=>short(String(h||'').replace(/^sha256:/,''),6,6);
+  PAPER.sec=Number(r.seconds)||0;PAPER.paid=String(r.paid).split(' ')[0];
+  f('#pHead','latest real run · '+(v.ok?'signature valid':'check failed'));f('#pSes',short(r.session,8,6));f('#pBox',r.worker+' · net:none · ro:/');
+  f('#pBud',r.budget);f('#pSha',sh(r.execs&&r.execs[0]&&r.execs[0].sha256));f('#pOut',sh(r.output));f('#pSig','ed25519:'+short(hex(unb64(r.sig)),4,4));
+  f('#pSet',r.settlement==='ledger'?'trial ledger · no USDG moved':(r.settle_tx?short(r.settle_tx,6,4):r.settlement));
+  const ps=$('#pSec');if(ps&&ps.textContent!=='0.000')ps.textContent=PAPER.sec.toFixed(3);
+  const pp=$('#pPaid');if(pp&&!/^0\.000000/.test(pp.textContent))pp.textContent=PAPER.paid+' USDG'}catch(e){}})();
+
+/*@preview*/
+/* console preview on Home: live numbers from the node (/v1/stats), not a mock-up. Your own account is on the Console page. */
+{const T={Overview:()=>{const st=S.stats||{};return'<div class="tiles"><div class="tile"><small>Runs on the node</small><b>'+fmt(st.sessions||0,0)+'</b><em>every one receipted</em></div><div class="tile"><small>Seconds metered</small><b>'+fmt(st.seconds||0,0)+'</b><em>billed '+esc(st.paid||'0')+' USDG</em></div><div class="tile"><small>Accounts</small><b>'+fmt(st.accounts||0,0)+'</b><em>ed25519 keys, no sign-up</em></div><div class="tile"><small>'+esc(CONFIG.ticker)+' burned</small><b>'+(CONFIG.ca?'on Burns':'—')+'</b><em>'+(CONFIG.ca?'read on chain':'starts at launch')+'</em></div></div><div class="spark" id="spark"></div>'},
+  Sandboxes:()=>rows(['Session','Worker','Seconds','State'],(S.stats&&S.stats.recent||[]).map(r=>[short(r.session,8,6),esc(r.worker),esc(r.seconds)+' s','<span class="pill">closed</span>'])),
+  Schedules:()=>'<p class="note" style="margin:0">Active schedules on the node right now: <b>'+fmt(S.stats&&S.stats.schedules||0,0)+'</b>. Add one from the <a href="#console">Console</a>: every 1 to 1440 minutes, each run in its own sandbox with its own receipt.</p>',
+  Receipts:()=>rows(['Session','Seconds','Paid','Signature'],(S.stats&&S.stats.recent||[]).map(r=>['<a href="/scan/'+esc(r.session)+'">'+short(r.session,8,6)+'</a>',esc(r.seconds),esc(r.paid),'<span class="pill" data-vr="'+esc(r.session)+'">checking…</span>'])),
+  Vault:()=>'<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="tile"><small>Deposited on the node</small><b>'+esc((S.stats&&S.stats.deposited)||'0.000000')+'</b></div><div class="tile"><small>Daily cap</small><b>'+fmt(CONFIG.cap,2)+'</b><em>USDG per account</em></div><div class="tile"><small>Owner withdraw</small><b style="color:var(--shu2)">None</b></div></div><p class="note">'+(CONFIG.vault?'Vault <a href="'+EXP('address',CONFIG.vault)+'" target="_blank" rel="noopener">'+short(CONFIG.vault)+'</a>, read on chain on the Console page.':'The vault contract is not deployed yet, so no deposits are taken and no USDG moves. Runs use free trial seconds.')+'</p>',
+  Burns:()=>CONFIG.ca?'<p class="note" style="margin:0">Every burn is read from the chain on the <a href="#burns">Burns</a> page.</p>':'<div class="empty"><span class="kj">焼</span>No burns yet. The burn log reads the chain and starts with the token.</div>'};
+  function rows(h,rs){if(!rs.length)return'<div class="empty"><span class="kj">空</span>No runs on the node yet. Start one in <a href="#play">Play</a>.</div>';return'<table class="stack"><thead><tr>'+h.map((x,i)=>'<th'+(i&&i<h.length-1?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="m"':i<h.length-1?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+  const tabs=$('#cTabs');tabs.innerHTML=Object.keys(T).map((k,i)=>'<button class="tab" role="tab" type="button" aria-selected="'+(i===0)+'">'+k+'</button>').join('');
+  function show(k){$('#cPane').innerHTML=T[k]();$('#cPane').classList.remove('swap');void $('#cPane').offsetWidth;$('#cPane').classList.add('swap');$$('.tab',tabs).forEach(b=>b.setAttribute('aria-selected',b.textContent===k));if(k==='Overview')drawSpark();
+    $$('[data-vr]').forEach(async p=>{try{const v=await verifyRc(await receipt(p.dataset.vr));p.className='pill'+(v.ok?' s':'');p.textContent=v.ok?'印 valid':'✗ invalid'}catch(e){p.textContent='unreachable'}})}
+  tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.textContent)});
+  let sro;function drawSpark(){const s=$('#spark');if(!s)return;const data=((S.stats&&S.stats.recent)||[]).map(r=>Number(r.seconds)||0).reverse();if(data.length<2){s.innerHTML='<p class="note" style="padding:14px">Seconds per run appear here as runs come in.</p>';return}
+    const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=Math.max(1,...data),px=i=>12+i*(W-24)/(data.length-1),py=v=>H-18-v/m*(H-44);const d=data.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' ');
+      s.innerHTML='<svg width="'+W+'" height="'+H+'" aria-label="seconds per recent run"><path d="'+d+'" fill="none" stroke="var(--shu2)" stroke-width="2"/></svg>'};
+    draw();if(!sro&&window.ResizeObserver){sro=new ResizeObserver(draw);sro.observe(s)}}
+  show('Overview');loadStats().then(()=>{const a=$('.tab[aria-selected=true]',tabs);show(a?a.textContent:'Overview')})}
+
 /*@holders*/
 /* holders: tiers from the site config, balances read on Robinhood Chain by the site (/api/holder/tier) */
 {$('#tiers').innerHTML=CONFIG.tiers.map((t,i)=>'<div class="tier" data-i="'+i+'"><span class="kj">'+t.k+'</span><div><b>'+esc(t.name)+'</b><small>'+(t.min?'Hold '+fmt(t.min,0)+' '+esc(CONFIG.ticker)+' or more':'No balance needed')+'</small></div><span class="fs">'+fmt(t.free,0)+' s<small>free per day</small></span></div>').join('');

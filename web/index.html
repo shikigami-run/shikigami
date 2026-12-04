@@ -778,16 +778,16 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
       <div class="stage">
         <div class="step-txt" id="stepTxt" aria-live="polite"></div>
         <div class="paper" id="paper">
-          <h4>Receipt <span>example · 10 s budget</span></h4>
-          <div class="f" data-s="0"><span>session</span><b>0x7f3a…c21e</b></div>
-          <div class="f" data-s="0"><span>sandbox</span><b>net:none · mem:512M · ro:/</b></div>
+          <h4>Receipt <span id="pHead">latest real run · loading…</span></h4>
+          <div class="f" data-s="0"><span>session</span><b id="pSes">loading…</b></div>
+          <div class="f" data-s="0"><span>sandbox</span><b id="pBox">net:none · ro:/</b></div>
           <div class="f" data-s="1"><span>seconds</span><b id="pSec">0.000</b></div>
-          <div class="f" data-s="1"><span>budget</span><b>10 s</b></div>
-          <div class="f" data-s="2"><span>sha256</span><b>9f3c…e21a</b></div>
-          <div class="f" data-s="2"><span>output</span><b>4b07…19cd</b></div>
-          <div class="f" data-s="2"><span>signature</span><b>ed25519:7aa1…f03b</b></div>
+          <div class="f" data-s="1"><span>budget</span><b id="pBud">—</b></div>
+          <div class="f" data-s="2"><span>sha256</span><b id="pSha">—</b></div>
+          <div class="f" data-s="2"><span>output</span><b id="pOut">—</b></div>
+          <div class="f" data-s="2"><span>signature</span><b id="pSig">—</b></div>
           <div class="f" data-s="3"><span>paid</span><b id="pPaid">0.000000 USDG</b></div>
-          <div class="f" data-s="3"><span>settle_tx</span><b>0x51e0…88c2</b></div>
+          <div class="f" data-s="3"><span>settlement</span><b id="pSet">—</b></div>
           <div class="f" data-s="4"><span>fee split</span><b><span data-tp>30</span>% treasury · <span data-bp>70</span>% burn</b></div>
           <div class="hanko" id="paperHanko">印</div>
           <div class="ash"></div>
@@ -824,11 +824,11 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
     <div class="wrap">
       <div class="head-row rv"><span class="big" aria-hidden="true">帳</span><div><h2>One console for every run.</h2><p class="lede">Balances, schedules and receipts in one place, and each figure points back to a signature.</p></div></div>
       <div class="frame rv">
-        <div class="frame-bar"><i></i><i></i><i></i><span>shikigami / console · example</span></div>
+        <div class="frame-bar"><i></i><i></i><i></i><span>shikigami / console · live node</span></div>
         <div class="tabs" role="tablist" id="cTabs"></div>
         <div class="pane" id="cPane"></div>
       </div>
-      <p class="note">Example data for illustration, not live numbers. Your own balance, schedules and receipts are on the <a href="#console">Console</a> page.</p>
+      <p class="note">Live numbers from the node (<a href="/v1/stats">/v1/stats</a>), receipts checked in your browser. Your own balance, schedules and receipts are on the <a href="#console">Console</a> page.</p>
     </div>
   </section>
 
@@ -1288,6 +1288,16 @@ const LOAD={done:0,tot:0,all:null};{const A=[__AS['q0.webp'],__AS['q1.webp'],__A
       q=first?fresh.slice(0,5).reverse():fresh.reverse();first=false;if(!q.length)return}
     const x=q.shift();try{const r=await receipt(x.session);paint(r,(await verifyRc(r)).ok)}catch(e){}}
   setTimeout(tickRc,700);setInterval(tickRc,4200)}
+/* life of a run: the receipt on the right is the node's latest real run (fields from /v1/receipts, signature checked here) */
+const PAPER={sec:1,paid:'0.000400'};
+(async()=>{try{const st=await loadStats();const x=st&&st.recent&&st.recent[0];if(!x)return;const r=await receipt(x.session);const v=await verifyRc(r);
+  const f=(sel,val)=>{const e=$(sel);if(e)e.textContent=val};const sh=h=>short(String(h||'').replace(/^sha256:/,''),6,6);
+  PAPER.sec=Number(r.seconds)||0;PAPER.paid=String(r.paid).split(' ')[0];
+  f('#pHead','latest real run · '+(v.ok?'signature valid':'check failed'));f('#pSes',short(r.session,8,6));f('#pBox',r.worker+' · net:none · ro:/');
+  f('#pBud',r.budget);f('#pSha',sh(r.execs&&r.execs[0]&&r.execs[0].sha256));f('#pOut',sh(r.output));f('#pSig','ed25519:'+short(hex(unb64(r.sig)),4,4));
+  f('#pSet',r.settlement==='ledger'?'trial ledger · no USDG moved':(r.settle_tx?short(r.settle_tx,6,4):r.settlement));
+  const ps=$('#pSec');if(ps&&ps.textContent!=='0.000')ps.textContent=PAPER.sec.toFixed(3);
+  const pp=$('#pPaid');if(pp&&!/^0\.000000/.test(pp.textContent))pp.textContent=PAPER.paid+' USDG'}catch(e){}})();
 
 /* life of a run */
 {const S=[{k:'封',t:'Sealed',h:'A fresh box, shut tight.',p:'Every run starts in a new sandbox that has never seen another run. Nothing goes in except the call, nothing comes out except the result.',l:['No network','Memory cap','Read-only system','Hard time budget']},
@@ -1302,8 +1312,8 @@ const LOAD={done:0,tot:0,all:null};{const A=[__AS['q0.webp'],__AS['q1.webp'],__A
     $$('#paper .f').forEach(f=>f.classList.toggle('hi',+f.dataset.s===i));
     const hk=$('#paperHanko');hk.classList.remove('on');if(i>=2){void hk.offsetWidth;hk.classList.add('on')}
     $('#paper').classList.toggle('burn',i===4);
-    clearInterval(secT);const ps=$('#pSec');if(i===1&&!reduce){let v=0;secT=setInterval(()=>{v+=.137;if(v>=6.42){v=6.42;clearInterval(secT)}ps.textContent=v.toFixed(3)},40)}else ps.textContent=i>1?'6.420':'0.000';
-    $('#pPaid').textContent=(i>=3?(7*CONFIG.rate).toFixed(6):'0.000000')+' USDG'}
+    clearInterval(secT);const ps=$('#pSec');if(i===1&&!reduce){let v=0;secT=setInterval(()=>{v+=Math.max(.02,PAPER.sec/45);if(v>=PAPER.sec){v=PAPER.sec;clearInterval(secT)}ps.textContent=v.toFixed(3)},40)}else ps.textContent=i>1?PAPER.sec.toFixed(3):'0.000';
+    $('#pPaid').textContent=(i>=3?PAPER.paid:'0.000000')+' USDG'}
   rail.addEventListener('click',e=>{const b=e.target.closest('.node');if(b){auto=false;set(+b.dataset.i)}});
   rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){auto=false;const n=(cur+(e.key==='ArrowRight'?1:4))%5;set(n);$$('.node',rail)[n].focus()}});
   set(0);if(!reduce)setInterval(()=>{if(auto&&shown==='home'&&!document.hidden)set((cur+1)%5)},3600)}
@@ -1311,23 +1321,23 @@ const LOAD={done:0,tot:0,all:null};{const A=[__AS['q0.webp'],__AS['q1.webp'],__A
 /* six parts */
 $('#parts').innerHTML=[['壱','Sandbox','封','A sealed box per run: no network, a memory cap, a read-only system and a hard time limit.'],['弐','Meter','秒','Billed per started second while the box is open, free seconds first. Unused budget is refunded.'],['参','Receipts','印','Signed with ed25519 over ID, duration, cost and hashes. Change one byte and Scan rejects it.'],['肆','Vault','金','A USDG balance per account. You can refund it; the node can only settle within daily caps.'],['伍','Scheduler','時','Runs every N minutes or inside a watch window, and stops at the daily cap or an empty balance.'],['陸','Holder and fee engines','焼','Reads '+esc(CONFIG.ticker)+' balances for daily free seconds, and splits fees '+TP+'% treasury, '+BP+'% buyback and burn.']].map(([n,t,k,p],i)=>'<article class="stk-card" style="--i:'+i+';--r:'+(i*47%90-30)+'deg"><span class="num">'+n+'</span><div><h3>'+t+' <small>'+k+'</small></h3><p>'+p+'</p></div><img src="'+[__AS['q3.webp'],__AS['q4.webp'],__AS['q5.webp'],__AS['q6.webp'],__AS['q7.webp']][i%5]+'" alt=""></article>').join('');
 
-/* console preview */
-{const T={Overview:()=>'<div class="tiles"><div class="tile"><small>Deposited</small><b>42.50</b><em>USDG · refundable</em></div><div class="tile"><small>Holder link</small><b>Samurai</b><em>1,800 s free / day</em></div><div class="tile"><small>Runs today</small><b>186</b><em>186 receipts signed</em></div><div class="tile"><small>'+esc(CONFIG.ticker)+' burned</small><b>12,480</b><em>from your fees</em></div></div><div class="spark" id="spark"></div>',
-  Sandboxes:()=>tbl(['Session','Worker','Budget','State'],[['ses_q8x2ma','python','30 s','<span class="pill s">running</span>'],['ses_n4kd7p','node','10 s','<span class="pill">closed</span>'],['ses_t2vb9e','shell','5 s','<span class="pill">closed</span>']]),
-  Schedules:()=>tbl(['Name','Every','Cap','Status'],[['price-watch','15 min','1.00','<span class="pill s">active</span>'],['news-digest','60 min','0.50','<span class="pill s">active</span>'],['wallet-risk','5 min','2.00','<span class="pill">paused</span>']]),
-  Receipts:()=>tbl(['Session','Seconds','Paid','Signature'],[['ses_n4kd7p','6.420','0.002800','<span class="pill s">印 valid</span>'],['ses_t2vb9e','0.812','0.000400','<span class="pill s">印 valid</span>'],['ses_h7cw3r','11.004','0.004800','<span class="pill s">印 valid</span>']]),
-  Vault:()=>'<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="tile"><small>Balance</small><b>42.50</b></div><div class="tile"><small>Settled today</small><b>0.74</b><em>of 5.00 cap</em></div><div class="tile"><small>Owner withdraw</small><b style="color:var(--shu2)">None</b></div></div><div class="meter" style="height:10px"><i style="width:14.8%"></i></div>',
-  Burns:()=>tbl(['Tx','Spent','Burned'],[['0x51e0…88c2','3.20 USDG','4,112'],['0x9ad1…07fe','2.86 USDG','3,690']])};
-  function tbl(h,rows){return'<table class="stack"><thead><tr>'+h.map((x,i)=>'<th'+(i&&i<h.length-1?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="m"':i<h.length-1?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+/* console preview on Home: live numbers from the node (/v1/stats), not a mock-up. Your own account is on the Console page. */
+{const T={Overview:()=>{const st=S.stats||{};return'<div class="tiles"><div class="tile"><small>Runs on the node</small><b>'+fmt(st.sessions||0,0)+'</b><em>every one receipted</em></div><div class="tile"><small>Seconds metered</small><b>'+fmt(st.seconds||0,0)+'</b><em>billed '+esc(st.paid||'0')+' USDG</em></div><div class="tile"><small>Accounts</small><b>'+fmt(st.accounts||0,0)+'</b><em>ed25519 keys, no sign-up</em></div><div class="tile"><small>'+esc(CONFIG.ticker)+' burned</small><b>'+(CONFIG.ca?'on Burns':'—')+'</b><em>'+(CONFIG.ca?'read on chain':'starts at launch')+'</em></div></div><div class="spark" id="spark"></div>'},
+  Sandboxes:()=>rows(['Session','Worker','Seconds','State'],(S.stats&&S.stats.recent||[]).map(r=>[short(r.session,8,6),esc(r.worker),esc(r.seconds)+' s','<span class="pill">closed</span>'])),
+  Schedules:()=>'<p class="note" style="margin:0">Active schedules on the node right now: <b>'+fmt(S.stats&&S.stats.schedules||0,0)+'</b>. Add one from the <a href="#console">Console</a>: every 1 to 1440 minutes, each run in its own sandbox with its own receipt.</p>',
+  Receipts:()=>rows(['Session','Seconds','Paid','Signature'],(S.stats&&S.stats.recent||[]).map(r=>['<a href="/scan/'+esc(r.session)+'">'+short(r.session,8,6)+'</a>',esc(r.seconds),esc(r.paid),'<span class="pill" data-vr="'+esc(r.session)+'">checking…</span>'])),
+  Vault:()=>'<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="tile"><small>Deposited on the node</small><b>'+esc((S.stats&&S.stats.deposited)||'0.000000')+'</b></div><div class="tile"><small>Daily cap</small><b>'+fmt(CONFIG.cap,2)+'</b><em>USDG per account</em></div><div class="tile"><small>Owner withdraw</small><b style="color:var(--shu2)">None</b></div></div><p class="note">'+(CONFIG.vault?'Vault <a href="'+EXP('address',CONFIG.vault)+'" target="_blank" rel="noopener">'+short(CONFIG.vault)+'</a>, read on chain on the Console page.':'The vault contract is not deployed yet, so no deposits are taken and no USDG moves. Runs use free trial seconds.')+'</p>',
+  Burns:()=>CONFIG.ca?'<p class="note" style="margin:0">Every burn is read from the chain on the <a href="#burns">Burns</a> page.</p>':'<div class="empty"><span class="kj">焼</span>No burns yet. The burn log reads the chain and starts with the token.</div>'};
+  function rows(h,rs){if(!rs.length)return'<div class="empty"><span class="kj">空</span>No runs on the node yet. Start one in <a href="#play">Play</a>.</div>';return'<table class="stack"><thead><tr>'+h.map((x,i)=>'<th'+(i&&i<h.length-1?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="m"':i<h.length-1?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
   const tabs=$('#cTabs');tabs.innerHTML=Object.keys(T).map((k,i)=>'<button class="tab" role="tab" type="button" aria-selected="'+(i===0)+'">'+k+'</button>').join('');
-  function show(k){$('#cPane').innerHTML=T[k]();$('#cPane').classList.remove('swap');void $('#cPane').offsetWidth;$('#cPane').classList.add('swap');$$('.tab',tabs).forEach(b=>b.setAttribute('aria-selected',b.textContent===k));if(k==='Overview')drawSpark()}
+  function show(k){$('#cPane').innerHTML=T[k]();$('#cPane').classList.remove('swap');void $('#cPane').offsetWidth;$('#cPane').classList.add('swap');$$('.tab',tabs).forEach(b=>b.setAttribute('aria-selected',b.textContent===k));if(k==='Overview')drawSpark();
+    $$('[data-vr]').forEach(async p=>{try{const v=await verifyRc(await receipt(p.dataset.vr));p.className='pill'+(v.ok?' s':'');p.textContent=v.ok?'印 valid':'✗ invalid'}catch(e){p.textContent='unreachable'}})}
   tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.textContent)});
-  const data=[3,5,4,8,6,9,12,10,14,11,9,13,16,12,10,14,18,15,12,9,11,8,6,4];
-  let sro;function drawSpark(){const s=$('#spark');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=Math.max(...data),px=i=>12+i*(W-24)/(data.length-1),py=v=>H-18-v/m*(H-44);const d=data.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' ');
-    s.innerHTML='<svg viewBox="0 0 '+W+' '+H+'"><path d="'+d+' L'+px(data.length-1)+' '+(H-18)+' L12 '+(H-18)+'Z" fill="rgba(214,220,228,.1)"/><path d="'+d+'" fill="none" stroke="#dfe3e8" stroke-width="1.6"/><text x="12" y="18" fill="#a19c92" font-size="12" font-family="Zen Kaku Gothic New">Runs per hour, today</text><text x="'+(W-12)+'" y="'+(H-4)+'" text-anchor="end" fill="#6f6b63" font-size="11">now</text><text x="12" y="'+(H-4)+'" fill="#6f6b63" font-size="11">00:00</text></svg>'};
-    sro?.disconnect();sro=new ResizeObserver(draw);sro.observe(s)}
-  show('Overview')}
-
+  let sro;function drawSpark(){const s=$('#spark');if(!s)return;const data=((S.stats&&S.stats.recent)||[]).map(r=>Number(r.seconds)||0).reverse();if(data.length<2){s.innerHTML='<p class="note" style="padding:14px">Seconds per run appear here as runs come in.</p>';return}
+    const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=Math.max(1,...data),px=i=>12+i*(W-24)/(data.length-1),py=v=>H-18-v/m*(H-44);const d=data.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' ');
+      s.innerHTML='<svg width="'+W+'" height="'+H+'" aria-label="seconds per recent run"><path d="'+d+'" fill="none" stroke="var(--shu2)" stroke-width="2"/></svg>'};
+    draw();if(!sro&&window.ResizeObserver){sro=new ResizeObserver(draw);sro.observe(s)}}
+  show('Overview');loadStats().then(()=>{const a=$('.tab[aria-selected=true]',tabs);show(a?a.textContent:'Overview')})}
 /* estimator */
 {$('#eRate').value=Math.max(1,Math.min(40,Math.round(CONFIG.rate*10000)));const tierBox=$('#eTier');let tier=0;tierBox.innerHTML=CONFIG.tiers.map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-i="'+i+'">'+t.name+'</button>').join('');
   tierBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=+b.dataset.i;$$('button',tierBox).forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});

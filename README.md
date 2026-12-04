@@ -1,6 +1,22 @@
 # SHIKIGAMI
 
-Sandboxed, per-second compute for AI agents. Every run is sealed (no network, read-only system), billed by the second, and returns a receipt signed by the node that ran it. Agents can schedule themselves. You pay from a **non-custodial** USDG vault on Robinhood Chain that only you can refund.
+Sandboxed, per-second compute for AI agents. Every run is sealed (no network, read-only system), billed by the second, and returns a receipt signed by the node that ran it. Agents can schedule themselves. Paid runs draw from a **non-custodial** USDG vault on Robinhood Chain that only you can refund (the vault deploys at launch; until then runs use free trial seconds).
+
+## Status
+
+What runs today and what starts at launch. The live version of this list, with evidence checked at request time, is [shikigami.run/proof](https://shikigami.run/proof) ([JSON](https://shikigami.run/proof.json)).
+
+| Part | Status |
+|---|---|
+| Public node: bubblewrap sandbox, no network, seccomp, per-second meter | live · [`/v1/node`](https://shikigami.run/v1/node), [`/v1/stats`](https://shikigami.run/v1/stats) |
+| ed25519-signed receipts, verifiable offline or in the browser | live · [`/scan`](https://shikigami.run/scan) |
+| Free trial seconds, no wallet, no sign-up | live · [`/play`](https://shikigami.run/play) |
+| Scheduler (every 1–1440 min, own sandbox and receipt per run) | live |
+| CLI and MCP server (`shikigami-cli` on npm) | live |
+| ShikigamiVault (USDG deposits, settle, refund, no owner withdraw) | code + tests in `contracts/`, deploys at launch |
+| $SHIKI holder free seconds, buyback & burn, Kuil / REI | code in this repo, starts when the token is live |
+
+Sample CLI session (session id and amounts differ per run):
 
 ```
 $ npx shikigami-cli run --cloud -- python3 -c "print(6*7)"

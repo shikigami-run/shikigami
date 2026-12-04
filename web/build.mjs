@@ -42,7 +42,13 @@ js = must(js, "$$('[data-link]').forEach(a=>{const u=CONFIG.links[a.dataset.link
 js = must(js, "$$('[data-copy-pkg]').forEach(b=>b.addEventListener('click',()=>copyText('npx '+CONFIG.pkg,b)));\n", P("copy"));
 js = span(js, "/* signer: real ed25519 in the browser, ECDSA fallback */", "/* ===== router + shoji ===== */", P("core") + "\n");
 js = must(js, "$('#connect').addEventListener('click',()=>toast('Wallet connect is wired up at launch. Preview mode for now.'));\n", P("connect"));
-js = span(js, "/* hero receipt ticker */", "/* life of a run */", P("ticker") + "\n");
+js = span(js, "/* hero receipt ticker */", "/* life of a run */", P("ticker") + P("paper") + "\n");
+// life of a run: the paper receipt shows the latest real run (seconds and paid from it, filled by the paper section)
+js = must(js, "v+=.137;if(v>=6.42){v=6.42;clearInterval(secT)}", "v+=Math.max(.02,PAPER.sec/45);if(v>=PAPER.sec){v=PAPER.sec;clearInterval(secT)}");
+js = must(js, "ps.textContent=i>1?'6.420':'0.000';", "ps.textContent=i>1?PAPER.sec.toFixed(3):'0.000';");
+js = must(js, "(i>=3?(7*CONFIG.rate).toFixed(6):'0.000000')", "(i>=3?PAPER.paid:'0.000000')");
+// console preview on Home: live node numbers instead of a mock-up
+js = span(js, "/* console preview */", "/* estimator */", P("preview"));
 // life of a run: an illustration, priced with the live cap and split; billing is per started second while the box is open
 js = must(js, "p:'The meter only moves while your code executes. Holder free seconds are spent before the vault.',l:['Per started second','Idle time is free','Unused budget refunded']",
   "p:'The meter runs while the sandbox is open, per started second, and the box closes as soon as the run ends. Holder free seconds are spent before the vault.',l:['Per started second','Closed when the run ends','Unused budget refunded']");
@@ -82,12 +88,19 @@ const T = [
   ['<header>Latest receipt <span id="rcAlg">signing…</span></header>', '<header>Latest receipt <span id="rcAlg">loading…</span></header>'],
   ["<strong>1 s</strong><p>Billing unit. You pay only for seconds your code actually runs.</p>", "<strong>1 s</strong><p>Billing unit. You pay per started second while your sandbox is open, and unused budget comes back.</p>"],
   ["<strong>0</strong><p>Owner withdraw paths in the vault contract. Node charges are capped per account per day.</p>", '<strong>0</strong><p id="spec-vault">Owner withdraw paths in the vault code, which deploys at launch. Node charges are capped per account per day.</p>'],
-  ['<div class="f" data-s="0"><span>session</span><b>ses_7k2m9qa4</b></div>', '<div class="f" data-s="0"><span>session</span><b>0x7f3a…c21e</b></div>'],
+  ['<div class="f" data-s="0"><span>session</span><b>ses_7k2m9qa4</b></div>', '<div class="f" data-s="0"><span>session</span><b id="pSes">loading…</b></div>'],
+  ['<h4>Receipt <span>example · 10 s budget</span></h4>', '<h4>Receipt <span id="pHead">latest real run · loading…</span></h4>'],
+  ['<b>net:none · mem:512M · ro:/</b>', '<b id="pBox">net:none · ro:/</b>'],
+  ['<span>budget</span><b>10 s</b>', '<span>budget</span><b id="pBud">—</b>'],
+  ['<span>sha256</span><b>9f3c…e21a</b>', '<span>sha256</span><b id="pSha">—</b>'],
+  ['<span>output</span><b>4b07…19cd</b>', '<span>output</span><b id="pOut">—</b>'],
+  ['<b>ed25519:7aa1…f03b</b>', '<b id="pSig">—</b>'],
+  ['<span>settle_tx</span><b>0x51e0…88c2</b>', '<span>settlement</span><b id="pSet">—</b>'],
   ["<b>30% treasury · 70% burn</b>", "<b><span data-tp>30</span>% treasury · <span data-bp>70</span>% burn</b>"],
   ['<div class="ln"><span>Node may settle</span><b>Up to 5 USDG / day</b></div>', '<div class="ln"><span>Node may settle</span><b>Up to <span data-cap>5</span> USDG / day</b></div>', 2],
   // console preview: an illustration, said plainly
-  ["<span>shikigami / console</span>", "<span>shikigami / console · example</span>"],
-  ['<p class="note">Sample data for the preview.</p>', '<p class="note">Example data for illustration, not live numbers. Your own balance, schedules and receipts are on the <a href="#console">Console</a> page.</p>'],
+  ["<span>shikigami / console</span>", "<span>shikigami / console · live node</span>"],
+  ['<p class="note">Sample data for the preview.</p>', '<p class="note">Live numbers from the node (<a href="/v1/stats">/v1/stats</a>), receipts checked in your browser. Your own balance, schedules and receipts are on the <a href="#console">Console</a> page.</p>'],
   ['<div><span>Daily cap</span><b>5.00 USDG</b></div>', '<div><span>Daily cap</span><b><span data-cap2>5.00</span> USDG</b></div>'],
   ['<p class="note">Rate and tiers are example values until the live node publishes them.</p>', '<p class="note">Rate from the live node; tiers and the daily cap from the site’s live config.</p>'],
   ['<p class="note">Tier sizes are examples until launch.</p>', '<p class="note">Tiers as published by the site (<a href="/api/holder">/api/holder</a>). Balances are read on Robinhood Chain.</p>'],
