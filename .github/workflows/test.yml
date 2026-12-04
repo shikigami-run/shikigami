@@ -21,7 +21,7 @@ jobs:
       - if: failure()
         shell: bash
         run: |
-          msg=$(grep -E "not ok|AssertionError|Error:|expected|actual|failureType|error:" test.log | head -60 | awk '{gsub(/%/,"%25"); printf "%s%%0A", $0}')
+          msg=$(grep -E -A6 "^not ok|^ *not ok" test.log | head -80 | awk '{gsub(/%/,"%25"); printf "%s%%0A", $0}')
           echo "::error title=failing tests::$msg"
   contracts:
     runs-on: ubuntu-latest
