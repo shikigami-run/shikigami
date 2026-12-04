@@ -12,6 +12,8 @@ jobs:
         with:
           node-version: 22
       - run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      # Ubuntu 24.04 runners block unprivileged user namespaces by default; bwrap needs them
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: npm ci
         working-directory: site
       - run: npm test
