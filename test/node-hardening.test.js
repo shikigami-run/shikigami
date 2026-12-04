@@ -80,8 +80,11 @@ test("seccomp program: valid, small, and denies what it should", () => {
   assert.equal(run(q, { nr: 0, arch: AUDIT_ARCH_X86_64 }), RET.ALLOW);
 });
 
-const hasBwrap = process.platform === "linux" && process.arch === "x64" && spawnSync("bwrap", ["--version"]).status === 0;
-test("bwrap sandbox: unshare -U is blocked by the seccomp filter", { skip: !hasBwrap && "needs bwrap on x86_64 Linux" }, async () => {
+// bwrap must be installed AND allowed to make a sandbox here (some CI runners block user namespaces);
+// the production node runs the same check as a self-test on every deploy
+const hasBwrap = process.platform === "linux" && process.arch === "x64" && spawnSync("bwrap", ["--version"]).status === 0
+  && spawnSync("bwrap", ["--ro-bind", "/", "/", "--unshare-all", "--die-with-parent", "true"]).status === 0;
+test("bwrap sandbox: unshare -U is blocked by the seccomp filter", { skip: !hasBwrap && "needs bwrap on x86_64 Linux with user namespaces allowed" }, async () => {
   const r = bwrapRunner({ root: join(fresh(), "boxes"), workers: { shell: { label: "sh", path: [] } }, log: () => {} });
   assert.ok(r.seccomp);
   const box = await r.create("0x" + "c".repeat(64), "shell");
