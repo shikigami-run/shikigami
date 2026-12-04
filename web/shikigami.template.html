@@ -282,6 +282,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .tier.hit{border-color:var(--shu)}
 .tier.hit .kj{color:var(--shu)}
 .checker{border:1px solid var(--line2);border-radius:10px;padding:24px;background:var(--bg2)}
+.coin{width:min(72%,300px);margin:-8px auto 22px;pointer-events:none}
+.coin img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 34px rgba(0,0,0,.6));animation:coinF 7s ease-in-out infinite}
+@keyframes coinF{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@media(max-width:860px){.coin{width:min(56%,240px);margin:4px auto 18px}}
 .inp{width:100%;min-height:50px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:16px var(--mono);transition:border-color .2s}
 .inp:hover{border-color:var(--mute)}
 textarea.inp{padding:14px;min-height:240px;resize:vertical;line-height:1.6;font-size:14px}
@@ -864,6 +868,8 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <div class="tiers" id="tiers"></div>
         <p class="note">Tier sizes are examples until launch.</p>
       </div>
+      <div class="hold-side">
+      <figure class="coin rv" aria-hidden="true"><img src="sg/coin.webp" alt="" width="800" height="800" loading="lazy" decoding="async"></figure>
       <div class="checker rv">
         <h3>Check a wallet</h3>
         <p class="sub2" style="color:var(--mute);font-size:15px;margin:6px 0 18px">Paste an address to see which tier it reaches.</p>
@@ -871,6 +877,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <input class="inp" id="wAddr" placeholder="0x…" autocomplete="off" spellcheck="false">
         <div class="row-c" style="margin-top:12px"><button class="btn shu" type="button" id="wGo">Check tier</button><button class="btn" type="button" id="wDemo">Try a sample</button></div>
         <div class="res-box" id="wRes" aria-live="polite">Linking a wallet costs one free signature. No transaction is sent.</div>
+      </div>
       </div>
     </div>
   </section>

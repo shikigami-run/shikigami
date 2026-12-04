@@ -283,6 +283,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .tier.hit{border-color:var(--shu)}
 .tier.hit .kj{color:var(--shu)}
 .checker{border:1px solid var(--line2);border-radius:10px;padding:24px;background:var(--bg2)}
+.coin{width:min(72%,300px);margin:-8px auto 22px;pointer-events:none}
+.coin img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 34px rgba(0,0,0,.6));animation:coinF 7s ease-in-out infinite}
+@keyframes coinF{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@media(max-width:860px){.coin{width:min(56%,240px);margin:4px auto 18px}}
 .inp{width:100%;min-height:50px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:16px var(--mono);transition:border-color .2s}
 .inp:hover{border-color:var(--mute)}
 textarea.inp{padding:14px;min-height:240px;resize:vertical;line-height:1.6;font-size:14px}
@@ -869,6 +873,8 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <div class="tiers" id="tiers"></div>
         <p class="note">Tiers as published by the site (<a href="/api/holder">/api/holder</a>). Balances are read on Robinhood Chain.</p>
       </div>
+      <div class="hold-side">
+      <figure class="coin rv" aria-hidden="true"><img src="sg/coin.webp" alt="" width="800" height="800" loading="lazy" decoding="async"></figure>
       <div class="checker rv">
         <h3>Check a wallet</h3>
         <p class="sub2" style="color:var(--mute);font-size:15px;margin:6px 0 18px">Paste an address to see which tier it reaches.</p>
@@ -876,6 +882,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <input class="inp" id="wAddr" placeholder="0x…" autocomplete="off" spellcheck="false">
         <div class="row-c" style="margin-top:12px"><button class="btn shu" type="button" id="wGo">Check tier</button><button class="btn" type="button" id="wDemo">Use my wallet</button></div>
         <div class="res-box" id="wRes" aria-live="polite">Linking a wallet costs one free signature. No transaction is sent.</div>
+      </div>
       </div>
     </div>
   </section>
@@ -886,7 +893,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <h2 class="rv">Three doors, one node behind them.</h2>
         <p class="lede rv" style="margin:16px 0 28px">Same sandbox, same receipts, same vault, whichever way you come in.</p>
         <div class="ways" role="tablist" id="ways"></div>
-        <p class="note" style="margin-top:18px">Example sessions, typed out for illustration. The CLI and the MCP server are in the <code>shikigami-cli</code> package on npm.</p>
+        <p class="note" style="margin-top:18px">Example sessions, typed out for illustration. The Playground runs for real today; the CLI and the MCP server ship in the <code>shikigami-cli</code> package at launch.</p>
       </div>
       <div class="term rv"><div class="frame-bar"><i></i><i></i><i></i><span id="termName">~/agent</span></div><pre id="term" aria-live="off"></pre></div>
     </div>
@@ -978,7 +985,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <h3>Verdict</h3>
         <div class="verdict" aria-live="polite"><div class="vstamp" id="vStamp">?</div><div><b id="vHead">Nothing checked yet</b><p id="vBody">Load the latest receipt from the node, or paste one.</p></div></div>
         <div class="code" style="margin-top:24px"><pre>npx <span data-pkg>shikigami-cli</span> verify &lt;id&gt;</pre></div>
-        <p class="note">Checked in your browser (WebCrypto) against the key in the receipt, and compared with this node’s key from <a href="/v1/node">/v1/node</a>. Offline check from the CLI.</p>
+        <p class="note">Checked in your browser (WebCrypto) against the key in the receipt, and compared with this node’s key from <a href="/v1/node">/v1/node</a>. Offline check from the CLI, available at launch.</p>
       </div>
     </div>
   </section>
@@ -1063,6 +1070,7 @@ details[open] summary::after{transform:rotate(180deg);opacity:1}
         <section id="d-quick"><h2>Quickstart</h2>
           <p>Try it in the browser with no wallet in the <a href="#play">Playground</a>. From a terminal, one command runs code in a sealed cloud box:</p>
           <div class="code"><pre>npx <span data-pkg>shikigami-cli</span> run --cloud -- echo hello</pre></div>
+          <p class="note">The <code>shikigami-cli</code> package goes on npm at launch.</p>
           <p>To pay past the trial, create an account and deposit USDG in the Console:</p>
           <div class="code"><pre>npx <span data-pkg>shikigami-cli</span> account --cloud</pre></div>
           <p>Accounts are ed25519 keys: the site keeps yours in this browser, the CLI keeps its own on your machine. There is no sign-up and no API key.</p></section>
@@ -1119,7 +1127,7 @@ const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, base64(sig),
 
 <script>
 {
-const NPM_LIVE=true,GH_LIVE=true;
+const NPM_LIVE=false,GH_LIVE=false;
 /* ===== CONFIG: from the server (window.SHIKI_CFG, injected by site/server.mjs page()) ===== */
 const CFG=Object.assign({node:location.origin,rate:'0.0004',chainId:4663,usdg:'0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',vault:null,settler:null,treasury:null,buyback:null,
   treasuryBps:3000,dailyCap:'5',ca:null,symbol:'SHIKI',tiers:[],npm:'shikigami-cli',github:'',x:'',explorer:'https://robinhoodchain.blockscout.com',rpc:'https://rpc.mainnet.chain.robinhood.com'},window.SHIKI_CFG||{});
