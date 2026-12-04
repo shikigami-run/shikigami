@@ -85,7 +85,9 @@ test("seccomp program: valid, small, and denies what it should", () => {
 const hasBwrap = process.platform === "linux" && process.arch === "x64" && spawnSync("bwrap", ["--version"]).status === 0
   && spawnSync("bwrap", ["--ro-bind", "/", "/", "--unshare-all", "--die-with-parent", "true"]).status === 0;
 test("bwrap sandbox: unshare -U is blocked by the seccomp filter", { skip: !hasBwrap && "needs bwrap on x86_64 Linux with user namespaces allowed" }, async () => {
-  const r = bwrapRunner({ root: join(fresh(), "boxes"), workers: { shell: { label: "sh", path: [] } }, log: () => {} });
+  const r = bwrapRunner({ root: join(fresh(), "boxes"), workers: { shell: { label: "sh", path: [] } }, log: () => {},
+    // this test is about seccomp; RLIMIT_NPROC counts every process of the uid, and CI runners already run more than 64
+    nproc: 1 << 20 });
   assert.ok(r.seccomp);
   const box = await r.create("0x" + "c".repeat(64), "shell");
   const out = []; const x = r.exec(box, "unshare -U true && echo ESCAPED || echo blocked; echo hi > /tmp/t; cat /tmp/t", { onData: (k, b) => out.push(b) });
